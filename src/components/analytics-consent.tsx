@@ -52,7 +52,7 @@ export function AnalyticsConsent({ locale }: { locale: Locale }) {
           </div>
         </section>
       ) : ready ? (
-        <button type="button" className="fixed bottom-2 right-2 z-50 rounded border border-line bg-card px-3 py-2 text-xs text-muted" onClick={() => setOpen(true)}>{english ? "Cookie preferences" : "Preferências de cookies"}</button>
+        <button type="button" className="cookie-preferences fixed bottom-2 right-2 z-50 rounded border border-line bg-card px-3 py-2 text-xs text-muted" onClick={() => setOpen(true)}>{english ? "Cookie preferences" : "Preferências de cookies"}</button>
       ) : null}
     </>
   );

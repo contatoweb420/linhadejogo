@@ -72,14 +72,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full antialiased">
-        <AnalyticsConsent locale={locale} />
         <a
           href="#conteudo"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-card focus:px-3 focus:py-2"
         >
           Saltar para o conteúdo
         </a>
-        <AppShell locale={locale}>{children}</AppShell>
+        <AppShell locale={locale} consent={<AnalyticsConsent locale={locale} />}>{children}</AppShell>
       </body>
     </html>
   );

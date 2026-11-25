@@ -33,7 +33,7 @@
 .sports-page h1, .sports-page h2, .sports-page h3, .sports-card strong { font-family: var(--font-newsreader); font-weight: 800; line-height: 1.03; }
 .sports-page h2 { margin: 0 0 12px; font-size: clamp(1.55rem, 2.2vw, 2rem); }
 .sports-hero { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(360px, 34vw, 500px); overflow: hidden; border-radius: 12px; border: 1px solid #29364b; background: #070d19 url('/marca/estadio-panorama.webp') center/cover; color: #f3f7ff; }
-.sports-hero__image { z-index: -2; object-fit: cover; object-position: center; }
+.sports-hero__image { z-index: -2; object-fit: cover; object-position: right center; }
 .sports-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #070d19 3%, #070d19e8 27%, #070d1940 65%, transparent 100%); }
 .sports-hero__copy { padding: clamp(20px, 4.4vw, 66px); max-width: 700px; }
 .sports-hero h1 { margin: 10px 0 14px; font-size: clamp(3rem, 6.2vw, 6.2rem); letter-spacing: -.025em; text-wrap: balance; }
@@ -78,7 +78,6 @@
 @media (max-width: 780px) {
   .sports-columns { grid-template-columns: 1fr 1fr; }
   .sports-columns > :last-child { grid-column: 1 / -1; }
-  .sports-hero__image { object-position: 70% center; }
 }
 @media (max-width: 560px) {
   .sports-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 5px; }
@@ -98,8 +97,10 @@
 .sports-shell .site-footer { background: var(--sports-bg); border-color: var(--sports-line); }
 .sports-shell .site-footer > div { color: var(--sports-muted); }
 .sports-shell .site-footer a { color: var(--sports-green); }
+.sports-shell .cookie-preferences { position: static; min-height: 44px; color: var(--sports-muted); background: var(--sports-panel); border-color: var(--sports-line); cursor: pointer; }
 @media (max-width: 400px) {
   .sports-brand { width: 88px; }
+  .sports-hero h1 { font-size: clamp(2.35rem, 11.5vw, 2.8rem); }
   .sports-tool { min-width: 34px; }
   .sports-tools > nav { gap: 0; padding: 2px; }
   .sports-tools > nav button { min-width: 25px; padding-inline: 0; font-size: .9rem; }

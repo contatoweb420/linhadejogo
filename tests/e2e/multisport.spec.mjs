@@ -1,11 +1,27 @@
 import { test, expect } from "./fixtures.mjs";
 
+const origin = process.env.E2E_PRODUCTION_BUILD === "1" ? "https://www.linhadejogo.com" : "http://127.0.0.1:3101";
+
 test("homepage connects all sports and existing services", async ({ page }) => {
   const failures = [];
   page.on("pageerror", error => failures.push(error.message));
   await page.goto("/pt-pt");
   await page.getByRole("button", { name: "Recusar analytics", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("O Mundo Desportivo num só lugar");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${origin}/pt-pt`);
+  const robots = await page.request.get("/robots.txt");
+  expect(robots.ok()).toBe(true);
+  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  const sitemap = await page.request.get("/sitemap.xml");
+  expect(sitemap.ok()).toBe(true);
+  const sitemapXml = await sitemap.text();
+  for (const lang of ["pt-pt", "pt-br", "en-us"]) {
+    expect(sitemapXml).toContain(`<loc>${origin}/${lang}/modalidades/tenis</loc>`);
+  }
+  const preferences = page.getByRole("contentinfo").getByRole("button", { name: "Preferências de cookies" });
+  await expect(preferences).toHaveCSS("position", "static");
+  await preferences.click();
+  await page.getByRole("button", { name: "Recusar analytics", exact: true }).click();
   await page.getByRole("link", { name: "Explorar Modalidades" }).click();
   await expect(page).toHaveURL(/#modalidades$/);
   const nav = page.getByRole("navigation", { name: "Modalidades", exact: true });
@@ -18,7 +34,8 @@ test("homepage connects all sports and existing services", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Ténis", exact: true })).toBeVisible();
   await expect(page.getByText("Ainda não há resultados ou eventos disponíveis para esta modalidade.")).toBeVisible();
   await expect(nav.getByRole("link", { name: "Ténis", exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(page.locator('link[rel="alternate"][hreflang="en-US"]')).toHaveAttribute("href", /\/en-us\/modalidades\/tenis$/);
+  await expect(page.locator('link[rel="alternate"][hreflang="en-US"]')).toHaveAttribute("href", `${origin}/en-us/modalidades/tenis`);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${origin}/pt-pt/modalidades/tenis`);
   await nav.getByRole("link", { name: "Início", exact: true }).click();
   await page.getByRole("button", { name: "Ativar tema claro" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

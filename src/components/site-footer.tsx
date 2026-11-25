@@ -2,7 +2,7 @@ import Link from "@/components/localized-link";
 import { getSocialProfileLinks } from "@/lib/social-links";
 import { localePrefix, translate, type Locale } from "@/lib/i18n";
 
-export function SiteFooter({ locale }: { locale: Locale }) {
+export function SiteFooter({ locale, children }: { locale: Locale; children?: React.ReactNode }) {
   const t = (text: string) => translate(locale, text);
   const socialLinks = getSocialProfileLinks();
   return (
@@ -27,6 +27,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <Link href={`${localePrefix(locale)}/condicoes`} className="text-primary underline-offset-4 hover:text-primary-hover hover:underline">
             {t("Condições")}
           </Link>
+          {children}
         </div>
       </div>
     </footer>

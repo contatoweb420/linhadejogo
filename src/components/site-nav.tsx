@@ -62,7 +62,7 @@ function writeCollapsed(collapsed: boolean) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function AppShell({ children, locale }: { children: ReactNode; locale: Locale }) {
+export function AppShell({ children, locale, consent }: { children: ReactNode; locale: Locale; consent?: ReactNode }) {
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const pathname = usePathname();
   const home = stripLocale(pathname) === "/";
@@ -78,7 +78,7 @@ export function AppShell({ children, locale }: { children: ReactNode; locale: Lo
           {content}
         </>}
       </div>
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale}>{consent}</SiteFooter>
       {!home && <MobileNav pathname={stripLocale(pathname)} locale={locale} />}
     </div>
     </LocaleProvider>
