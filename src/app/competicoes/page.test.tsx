@@ -9,7 +9,7 @@ vi.mock("@/components/competition-link", () => ({ CompetitionLink: ({ name }: { 
 vi.mock("@/server/db/public-read", async (importOriginal) => {
   const { singlePublicRead } = await importOriginal<typeof import("@/server/db/public-read")>();
   return { boundedPublicRead: (read: () => Promise<unknown>) =>
-    singlePublicRead(() => ({ read, close: async () => {} }), 40) };
+    singlePublicRead(() => ({ read, close: async () => {}, releaseTransport: async () => {} }), 40) };
 });
 import CompetitionsPage from "./page";
 

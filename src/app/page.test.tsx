@@ -9,7 +9,7 @@ vi.mock("@/server/ingest/sync", () => ({ syncWindow: mocks.sync }));
 vi.mock("@/server/db/public-read", async (importOriginal) => {
   const { singlePublicRead } = await importOriginal<typeof import("@/server/db/public-read")>();
   return { boundedPublicRead: (read: () => Promise<unknown>) =>
-    singlePublicRead(() => ({ read, close: async () => {} }), 40) };
+    singlePublicRead(() => ({ read, close: async () => {}, releaseTransport: async () => {} }), 40) };
 });
 vi.mock("@/server/db/client", () => ({ pingDatabase: mocks.ping }));
 vi.mock("@/lib/get-locale", () => ({ getLocale: mocks.locale }));
