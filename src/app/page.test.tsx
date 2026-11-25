@@ -6,6 +6,11 @@ const mocks = vi.hoisted(() => ({
   catalog: vi.fn(), table: vi.fn(), news: vi.fn(), articles: vi.fn(),
 }));
 vi.mock("@/server/ingest/sync", () => ({ syncWindow: mocks.sync }));
+vi.mock("@/server/db/public-read", async (importOriginal) => {
+  const { singlePublicRead } = await importOriginal<typeof import("@/server/db/public-read")>();
+  return { boundedPublicRead: (read: () => Promise<unknown>) =>
+    singlePublicRead(() => ({ read, close: async () => {} }), 40) };
+});
 vi.mock("@/server/db/client", () => ({ pingDatabase: mocks.ping }));
 vi.mock("@/lib/get-locale", () => ({ getLocale: mocks.locale }));
 vi.mock("@/server/queries", () => ({
@@ -136,4 +141,19 @@ it("renders saved match data independently of the editorial column", async () =>
   expect(elements(rows).some(element => element.props.href === "/jogos/42")).toBe(true);
   expect(mocks.news).not.toHaveBeenCalled();
   expect(mocks.sync).not.toHaveBeenCalled();
+});
+
+it("retains completed scores when another homepage query never settles", async () => {
+  const { default: MultisportHome } = await import("./page");
+  mocks.matches.mockImplementation(group => group === "upcoming" ? new Promise(() => {}) : Promise.resolve(group === "live" ? [{
+    externalId: 42, utcDate: new Date("2026-11-03T20:00:00Z"), status: "IN_PLAY",
+    regularHome: 0, regularAway: 0, competitionName: "Liga guardada",
+    homeName: "Casa guardada", awayName: "Fora guardada",
+  }] : []));
+  const liveColumn = elements(await MultisportHome()).find(element =>
+    typeof element.type === "function" && element.type.name === "LiveMatches");
+  const renderLive = liveColumn!.type as (props: Record<string, unknown>) => Promise<ReactNode>;
+  const rows = await renderLive(liveColumn!.props);
+  expect(contents(rows)).toContain("0–0");
+  expect(contents(rows)).toContain("Casa guardada");
 });

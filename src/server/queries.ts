@@ -16,8 +16,9 @@ import { lisbonDayBounds } from "./format/pt";
 import { SOURCE_ID } from "./providers/catalog";
 import { MODEL_VERSION, type InsufficientPrediction, type Prediction } from "./model/poisson";
 
-export async function listCompetitions() {
-  const db = getDb();
+type QueryDatabase = Pick<ReturnType<typeof getDb>, "select">;
+
+export async function listCompetitions(db: QueryDatabase = getDb()) {
   return db
     .select()
     .from(competitions)
@@ -29,7 +30,7 @@ const homeSide = alias(teams, "home_side");
 const awaySide = alias(teams, "away_side");
 
 /** Presentation only. These limits must never be used as model samples. */
-export async function listHomeMatches(group: "finished" | "live" | "upcoming", now: Date) {
+export async function listHomeMatches(group: "finished" | "live" | "upcoming", now: Date, db: QueryDatabase = getDb()) {
   const filters = [eq(matches.source, SOURCE_ID)];
   if (group === "finished") {
     filters.push(eq(matches.status, "FINISHED"), lt(matches.utcDate, now),
@@ -42,7 +43,7 @@ export async function listHomeMatches(group: "finished" | "live" | "upcoming", n
   } else {
     filters.push(inArray(matches.status, ["SCHEDULED", "TIMED"]), gte(matches.utcDate, now));
   }
-  return getDb()
+  return db
     .select({
       externalId: matches.externalId,
       competitionId: matches.competitionId,

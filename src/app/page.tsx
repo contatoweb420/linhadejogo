@@ -11,6 +11,7 @@ import { publicArticles } from "@/server/blog-agent/public";
 import { readNews } from "@/server/news/store";
 import { formatStatus, matchGroup } from "@/server/format/pt";
 import { homeDateTime, homeResultDetails, homeText } from "@/lib/home-presentation";
+import { boundedPublicRead } from "@/server/db/public-read";
 import { listHomeMatches } from "@/server/queries";
 
 export const dynamic = "force-dynamic";
@@ -74,9 +75,12 @@ function Loading({ locale }: { locale: Locale }) {
   return <p className="sports-empty" role="status">{sportText(locale, ["A carregar…", "Carregando…", "Loading…"])}</p>;
 }
 
+const matchReads = (["live", "upcoming", "finished"] as const).map(group =>
+  boundedPublicRead(db => listHomeMatches(group, new Date(), db)),
+);
+
 async function LiveMatches({ locale }: { locale: Locale }) {
-  const now = new Date();
-  const matches = await Promise.allSettled((["live", "upcoming", "finished"] as const).map(group => listHomeMatches(group, now)));
+  const matches = await Promise.allSettled(matchReads.map(read => read()));
   const rows = matches.flatMap(result => result.status === "fulfilled" ? result.value.slice(0, 2) : []);
   if (!rows.length) return <p className="sports-empty">{matches.some(result => result.status === "rejected")
     ? sportText(locale, ["Os resultados estão temporariamente indisponíveis.", "Os resultados estão temporariamente indisponíveis.", "Scores are temporarily unavailable."])
