@@ -6,7 +6,7 @@ for (const [prefix, locale, heading] of [
   ["en-us", "en-US", "Recent results"],
 ]) {
   test(`home locale and URL parameters: ${locale}`, async ({ page }) => {
-    await page.goto(`/${prefix}?data=2026-11-04&competicao=PPL&x=1&x=2`);
+    await page.goto(`/${prefix}${process.env.HOME_FIXTURE_E2E === "1" ? "/modalidades/futebol" : ""}?data=2026-11-04&competicao=PPL&x=1&x=2`);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     expect(new URL(page.url()).searchParams.getAll("x")).toEqual(["1", "2"]);
     await expect(page.locator("main")).toBeVisible();
@@ -36,7 +36,7 @@ test("saved games remain interactive while secondary content is still pending", 
   test.skip(process.env.HOME_FIXTURE_E2E !== "1", "Requires isolated saved-data fixtures");
   const errors = [];
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
-  await page.goto("/en-us?slow=1", { waitUntil: "commit" });
+  await page.goto("/en-us/modalidades/futebol?slow=1", { waitUntil: "commit" });
   await expect(page.getByRole("heading", { name: "Recent results", exact: true })).toBeVisible();
   await expect(page.locator("main")).toContainText("Cross-midnight fixture");
   await expect(page.locator("main")).not.toContainText("Delayed news fixture");
@@ -49,7 +49,7 @@ test("saved games remain interactive while secondary content is still pending", 
 
 test("postponed, cancelled and suspended games remain accessible from the home link", async ({ page }) => {
   test.skip(process.env.HOME_FIXTURE_E2E !== "1", "Requires isolated saved-data fixtures");
-  await page.goto("/en-us");
+  await page.goto("/en-us/modalidades/futebol");
   await page.getByRole("link", { name: "View games, including postponed and cancelled matches" }).click();
   await expect(page).toHaveURL(/\/en-us\/jogos$/);
   await expect(page.locator("main")).toContainText("Adiado");

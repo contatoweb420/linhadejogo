@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { sportPath, sports } from "@/lib/sports";
 import { getSiteUrl } from "@/lib/site-url";
 import { publicArticles } from "@/server/blog-agent/public";
 import { competitionTable, listCompetitions } from "@/server/queries";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 const publicPaths = [
   "/",
+  ...sports.map(sport => sportPath(sport.id)),
   "/jogos",
   "/competicoes",
   "/avaliacao",

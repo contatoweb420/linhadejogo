@@ -14,7 +14,7 @@ vi.mock("@/server/queries", () => ({
 }));
 vi.mock("@/server/news/store", () => ({ readNews: mocks.news }));
 vi.mock("@/server/blog-agent/public", () => ({ publicArticles: mocks.articles }));
-import HomePage from "./page";
+import HomePage from "@/components/football-overview";
 
 // Expand only the page's synchronous server components, without executing client hooks.
 function contents(node: ReactNode): string {
@@ -115,5 +115,25 @@ it.each(["pt-BR", "pt-PT", "en-US"])("connects premium panels to saved data and 
   expect(contents(page)).toContain("Saved away");
   expect(nodes.some(node => typeof node.type === "function" && node.type.name === "SetupPanel")).toBe(false);
   expect(mocks.matches).toHaveBeenCalledTimes(3);
+  expect(mocks.sync).not.toHaveBeenCalled();
+});
+
+it("renders saved match data independently of the editorial column", async () => {
+  const { default: MultisportHome } = await import("./page");
+  mocks.news.mockImplementation(() => new Promise(() => {}));
+  mocks.matches.mockImplementation(async group => group === "live" ? [{
+    externalId: 42, utcDate: new Date("2026-11-03T20:00:00Z"), status: "IN_PLAY",
+    regularHome: 0, regularAway: 0, competitionName: "Liga guardada",
+    homeName: "Casa guardada", awayName: "Fora guardada",
+  }] : []);
+  const liveColumn = elements(await MultisportHome()).find(element =>
+    typeof element.type === "function" && element.type.name === "LiveMatches");
+  if (!liveColumn || typeof liveColumn.type !== "function") throw new Error("Missing live matches");
+  const renderLive = liveColumn.type as (props: Record<string, unknown>) => ReactNode | Promise<ReactNode>;
+  const rows = await renderLive(liveColumn.props);
+  expect(contents(rows)).toContain("Casa guardada");
+  expect(contents(rows)).toContain("0–0");
+  expect(elements(rows).some(element => element.props.href === "/jogos/42")).toBe(true);
+  expect(mocks.news).not.toHaveBeenCalled();
   expect(mocks.sync).not.toHaveBeenCalled();
 });

@@ -62,27 +62,24 @@ function writeCollapsed(collapsed: boolean) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
-export function AppShell({ children, locale, homeHero, homeSidebar }: { children: ReactNode; locale: Locale; homeHero?: ReactNode; homeSidebar?: ReactNode }) {
+export function AppShell({ children, locale }: { children: ReactNode; locale: Locale }) {
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
   const pathname = usePathname();
   const home = stripLocale(pathname) === "/";
-  const content = <main id="conteudo" className={home ? "site-main home-center" : "site-main"}>{children}</main>;
+  const content = <main id="conteudo" className={home ? "sports-main" : "site-main"}>{children}</main>;
 
   return (
     <LocaleProvider locale={locale}>
-    <div className={`premium-shell pb-20 md:pb-0${home ? " premium-shell--home" : ""}`}>
+    <div className={`premium-shell pb-20 md:pb-0${home ? " sports-shell" : ""}`}>
       <SiteHeader locale={locale} pathname={stripLocale(pathname)} />
-      <div className={home ? "site-content site-content--home" : `site-content site-content--inside ${collapsed ? "site-content--compact" : ""}`}>
-        {home ? <>
-          {homeHero}
-          <div className="home-grid home-grid--overview">{homeSidebar}{content}</div>
-        </> : <>
+      <div className={home ? "sports-content" : `site-content site-content--inside ${collapsed ? "site-content--compact" : ""}`}>
+        {home ? content : <>
           <Sidebar collapsed={collapsed} pathname={stripLocale(pathname)} locale={locale} />
           {content}
         </>}
       </div>
       <SiteFooter locale={locale} />
-      <MobileNav pathname={stripLocale(pathname)} locale={locale} />
+      {!home && <MobileNav pathname={stripLocale(pathname)} locale={locale} />}
     </div>
     </LocaleProvider>
   );

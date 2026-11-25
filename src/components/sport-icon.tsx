@@ -1,8 +1,9 @@
-export type IconName = "home" | "calendar" | "chart" | "trophy" | "teams" | "bars" | "info" | "more" | "collapse" | "expand" | "premium" | "news" | "feed";
+export type IconName = "search" | "home" | "calendar" | "chart" | "trophy" | "teams" | "bars" | "info" | "more" | "collapse" | "expand" | "premium" | "news" | "feed";
 
 export function Icon({ name }: { name: IconName }) {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      {name === "search" ? <><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 4 4" /></> : null}
       {name === "home" ? <path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" /> : null}
       {name === "calendar" ? (
         <>

@@ -3,15 +3,15 @@ import Script from "next/script";
 import { AnalyticsConsent } from "@/components/analytics-consent";
 import { consentDefaults } from "@/lib/analytics";
 import { AppShell } from "@/components/site-nav";
-import { StadiumHero } from "@/components/stadium-hero";
-import { HomeSidebar } from "@/components/home-sidebar";
-import { seoAlternates } from "@/lib/seo";
+import { routePath, seoAlternates } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site-url";
 import { localePrefix, type Locale } from "@/lib/i18n";
+import { multisportIntro, sportText } from "@/lib/sports";
 import { getLocale } from "@/lib/get-locale";
 import { headers } from "next/headers";
 import "./globals.css";
 import "./premium.css";
+import "./sports.css";
 
 const siteUrl = getSiteUrl();
 const shareImage = siteUrl ? new URL("/marca/linha-de-jogo-nova.jpg", siteUrl).toString() : undefined;
@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const requestPath = (await headers()).get("x-site-path") || localePrefix(locale);
   const publicPage = !/^\/(?:pt-br|pt-pt|en-us)\/(?:redacao)(?:\/|$)/.test(requestPath);
   const alternates = publicPage ? seoAlternates(requestPath, locale) : { canonical: null, languages: {} };
-  const description = descriptions[locale];
+  const description = routePath(requestPath) === "/" ? sportText(locale, multisportIntro) : descriptions[locale];
   return {
   metadataBase: siteUrl ?? undefined,
   title: {
@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const themeScript = `(function(){try{localStorage.setItem("quadrante.tema","dark");}catch(e){}document.documentElement.dataset.theme="dark";})();`;
+const themeScript = `(function(){try{document.documentElement.dataset.theme=localStorage.getItem("quadrante.tema")==="light"?"light":"dark";}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -79,7 +79,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Saltar para o conteúdo
         </a>
-        <AppShell locale={locale} homeHero={<StadiumHero locale={locale} />} homeSidebar={<HomeSidebar locale={locale} />}>{children}</AppShell>
+        <AppShell locale={locale}>{children}</AppShell>
       </body>
     </html>
   );
