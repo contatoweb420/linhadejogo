@@ -72,6 +72,7 @@ export function AppShell({ children, locale, consent }: { children: ReactNode; l
     <LocaleProvider locale={locale}>
     <div className={`premium-shell pb-20 md:pb-0${home ? " sports-shell" : ""}`}>
       <SiteHeader locale={locale} pathname={stripLocale(pathname)} />
+      <p className="site-renewal-notice" lang="pt-PT">Estamos a renovar o Linha de Jogo. Novidades a caminho!</p>
       <div className={home ? "sports-content" : `site-content site-content--inside ${collapsed ? "site-content--compact" : ""}`}>
         {home ? content : <>
           <Sidebar collapsed={collapsed} pathname={stripLocale(pathname)} locale={locale} />

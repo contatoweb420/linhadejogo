@@ -39,6 +39,39 @@ body {
 .site-header__inner { max-width: 1600px; min-height: 88px; margin: auto; padding: 0 32px; display: flex; align-items: center; gap: 34px; }
 .site-header__brand { width: 242px; flex: 0 0 242px; }
 .site-header__brand img { width: 100%; border-radius: 0; }
+.site-renewal-notice {
+  margin: 0;
+  padding: .375rem 1rem;
+  border-bottom: 1px solid var(--sports-line, var(--line));
+  background: var(--sports-panel, var(--card));
+  color: var(--sports-text, var(--foreground));
+  font-size: .8125rem;
+  line-height: 1.4;
+  text-align: center;
+}
+/* Decoração de Natal temporária */
+.site-renewal-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 2vw, .875rem);
+  font-size: clamp(1rem, .875rem + .55vw, 1.25rem);
+  font-weight: 700;
+}
+.site-renewal-notice::before,
+.site-renewal-notice::after {
+  content: "";
+  flex: 0 0 auto;
+  width: clamp(1.25rem, 3vw, 1.875rem);
+  aspect-ratio: 5 / 6;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #98601e, #ffe2a0 45%, #be812b) top center / 28% 22%,
+    radial-gradient(ellipse at 32% 28%, #fff0c8 0%, #ffc089 7%, transparent 28%) bottom / 100% 83%,
+    radial-gradient(circle closest-side at 50% 50%, #e54846 10%, #b51a28 58%, #660c19 82%, #d39444 95%, transparent 100%) bottom / 100% 83%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 3px #d599493d);
+}
 .desktop-nav { display: flex; align-self: stretch; justify-content: center; gap: 22px; flex: 1; }
 .desktop-nav a { position: relative; display: flex; align-items: center; gap: 8px; color: #b7c2bb; font-size: 13px; font-weight: 600; white-space: nowrap; transition: color .18s; }
 .desktop-nav a:hover, .desktop-nav a[aria-current="page"] { color: var(--primary); }
